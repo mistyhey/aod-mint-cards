@@ -86,7 +86,7 @@ header .t{font-family:var(--serif);font-size:15px;color:var(--dim);margin-right:
 @media(max-width:760px){
  .pair .pic{flex-direction:column;gap:14px}.pair .pic img.a{height:auto!important;width:min(56vw,240px)!important}.pair .pic img.g{width:100%!important}
  #deck{inset:50px 0 58px}.slide{padding:6px 16px 20px}.slide>.in{margin:0 auto}
- header .t{display:none}header{justify-content:space-between}
+ header .t{display:none}header{justify-content:flex-end}
  .cards{gap:18px 14px}
  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.small .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}.one .cards{grid-template-columns:minmax(0,1fr)}
  .cap{flex-direction:column;gap:6px}.mo{display:block}
@@ -97,7 +97,7 @@ header .t{font-family:var(--serif);font-size:15px;color:var(--dim);margin-right:
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><span class="t" id="ttl"></span>
-<button class="btn pri" id="ed">✎ 修改</button>
+
 <button class="btn" id="bO">目录</button></header>
 <main id="deck"></main>
 <footer><button class="btn" id="prev" aria-label="上一页">上一页</button><div id="dots"></div><span id="pg"></span><button class="btn pri" id="next">下一页</button></footer>
@@ -115,7 +115,7 @@ const P=$$('.slide');let cur=0;
 $('#dots').innerHTML=P.map((_,i)=>`<button data-go="${i}" aria-label="第 ${i+1} 页"><i></i></button>`).join('');
 $('#over').innerHTML=`<div class="top"><h2>目录</h2><button class="btn" data-close>关闭</button></div><div class="idx">${S.map((s,i)=>`<button data-go="${i+1}"><span class="th">${s.cards.slice(0,4).map(c=>`<img loading="lazy" src="art/${c.id}.webp" alt="">`).join('')}</span><b>${s.title}</b><small>${s.cards.length} 张</small></button>`).join('')}<button data-go="${P.length-1}"><b>想一次改多张</b><small>汇总的提示词</small></button></div>`;
 function go(i,h=1){cur=Math.max(0,Math.min(P.length-1,i));P.forEach((p,k)=>{p.classList.toggle('on',k==cur);p.classList.toggle('past',k<cur);p.inert=k!=cur});P[cur].scrollTop=0;
- $$('#dots button').forEach((b,k)=>b.classList.toggle('on',k==cur));$('#pg').textContent=`${cur+1} / ${P.length}`;$('#prev').disabled=cur==0;$('#next').disabled=cur==P.length-1;$('#ed').hidden=!(cur&&cur<=S.length);
+ $$('#dots button').forEach((b,k)=>b.classList.toggle('on',k==cur));$('#pg').textContent=`${cur+1} / ${P.length}`;$('#prev').disabled=cur==0;$('#next').disabled=cur==P.length-1;
  $('#ttl').textContent=cur&&cur<=S.length?'铸币厅 · 新画的卡':'';if(h)history.replaceState(0,'','#'+(cur+1));$('#over').classList.remove('on');paint();
  [cur+1].forEach(k=>P[k]&&$$('img',P[k]).forEach(m=>m.loading='eager'))}
 const SETS=[[/^(银币|大币|圈)_/,'- 银币 19 张、墙上的大币 2 张、墙上的圈 12 张，是同一枚空白币、六枚族徽、一个头像拼出来的，改了样子就要整套一起换。拼的位置和要哪些素材，看 `Agent/Tools/royal_mint/compose_art.py`；素材不在仓库里，要自己准备同名的透明底图。这个脚本还会出别的图，只拿要换的那几张。'],[/^一炉新币_/,'- 六张「一炉新币」是同一口箱子，只有箱面的族徽不一样。改箱子就六张一起换，只改族徽就换那一张。'],[/^城门_/,'- 四张城门是同一个画面，只有站着的人和猫不一样，改背景就四张一起换。']];
@@ -148,7 +148,7 @@ async function copy(b,f){let ok=1;try{await navigator.clipboard.writeText(f.valu
 function step(d){keep();const i=ORDER.indexOf(boxId)+d;if(i>=0&&i<ORDER.length){const id=ORDER[i];if(C[id].page!=cur)go(C[id].page);open_(id)}}
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t){if(e.target.id=='box')shut();return}const d=t.dataset;
  if('go'in d)go(+d.go);else if(d.open)open_(d.open);else if(d.fix)open_(d.fix,1);else if('close'in d)shut();else if('copy'in d){if(!$('#note').value.trim()){$('#note').focus();$('#note').placeholder='先写一句想怎么改';return}keep();paint();await copy(t,$('#pr'))}else if('clear'in d){delete N[boxId];$('#note').value='';shut()}else if(d.step)step(+d.step);
- else if(t.id=='prev')go(cur-1);else if(t.id=='next')go(cur+1);else if(t.id=='ed')open_(S[cur-1].cards[0].id,1);else if(t.id=='bO'){$('#over').classList.add('on')}
+ else if(t.id=='prev')go(cur-1);else if(t.id=='next')go(cur+1);else if(t.id=='bO'){$('#over').classList.add('on')}
  else if(t.id=='cp')await copy(t,$('#sum'))});
 document.addEventListener('keydown',e=>{if(e.target.tagName=='TEXTAREA'){if(e.key=='Escape')shut();return}const b=boxId!=null,o=$('#over').classList.contains('on');
  if(e.key=='Escape')return shut();if(o)return;const f=e.target.tagName=='BUTTON'&&(e.key==' '||e.key=='Enter');if(f)return;
